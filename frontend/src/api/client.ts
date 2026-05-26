@@ -6,7 +6,7 @@ export type Bookmark = {
 };
 
 export async function listBookmarks(): Promise<Bookmark[]> {
-  const res = await fetch('/bookmarks');
+  const res = await fetch('/bookmarks', { credentials: 'include' });
   if (!res.ok) throw new Error(`failed to list bookmarks: ${res.status}`);
   return res.json();
 }
@@ -17,6 +17,7 @@ export async function createBookmark(input: {
 }): Promise<Bookmark> {
   const res = await fetch('/bookmarks', {
     method: 'POST',
+    credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   });

@@ -8,6 +8,7 @@ export default defineConfig({
     proxy: {
       '/bookmarks': 'http://localhost:3001',
       '/health': 'http://localhost:3001',
+      '/auth': 'http://localhost:3001',
     },
   },
   test: {

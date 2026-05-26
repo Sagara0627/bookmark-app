@@ -1,15 +1,29 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { type Bookmark, createBookmark, listBookmarks } from './api/client.js';
+import { me, logout, type AuthUser } from './api/auth.js';
+import { LoginForm } from './LoginForm.js';
 
 export function App() {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [url, setUrl] = useState('');
   const [title, setTitle] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    listBookmarks().then(setBookmarks).catch((e) => setError(String(e)));
+    me().then((u) => {
+      setUser(u);
+      setAuthLoading(false);
+    });
   }, []);
+
+  useEffect(() => {
+    if (!user) return;
+    listBookmarks()
+      .then(setBookmarks)
+      .catch((e: unknown) => setError(String(e)));
+  }, [user]);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -24,9 +38,35 @@ export function App() {
     }
   }
 
+  async function handleLogout() {
+    await logout();
+    setUser(null);
+    setBookmarks([]);
+  }
+
+  if (authLoading) {
+    return <p style={{ fontFamily: 'sans-serif', margin: '2rem' }}>Loading...</p>;
+  }
+
+  if (!user) {
+    return <LoginForm onSuccess={setUser} />;
+  }
+
   return (
     <main style={{ maxWidth: 640, margin: '2rem auto', fontFamily: 'sans-serif' }}>
-      <h1>Bookmarks</h1>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h1>Bookmarks</h1>
+        <div style={{ fontSize: 14, color: '#666' }}>
+          {user.email}{' '}
+          <button
+            type="button"
+            onClick={handleLogout}
+            style={{ marginLeft: 8, cursor: 'pointer' }}
+          >
+            Log out
+          </button>
+        </div>
+      </div>
 
       <form onSubmit={handleSubmit} style={{ display: 'grid', gap: 8, marginBottom: 24 }}>
         <input
